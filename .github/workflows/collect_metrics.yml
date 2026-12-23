@@ -1,0 +1,30 @@
+name: Collect Creator Metrics
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Runs every 6 hours (UTC) — adjust as needed
+    - cron: '0 */6 * * *'
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run metrics collector
+        env:
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          # Add extra secrets below if your Accounts tab references custom token_secret_name values:
+          # IG_TOKEN_ACCOUNT_2: ${{ secrets.IG_TOKEN_ACCOUNT_2 }}
+        run: node collect_metrics.mjs
